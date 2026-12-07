@@ -7,3 +7,5 @@ Flask-Limiter
 python-dotenv
 psycopg[binary]
 gunicorn
+
+
