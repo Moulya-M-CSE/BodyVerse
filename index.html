@@ -110,6 +110,7 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:18px 0 30px}
 .presets button:hover{border-color:var(--red)}
 .slgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
 .stack>.card{margin-bottom:14px}
+.ripple{margin-top:12px;padding:12px;background:linear-gradient(135deg,#f1f6ff,#fff7f5);border:1px solid #dce6f3;border-radius:14px}.ripple-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.ripple-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}.ripple-item{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}.ripple-item b{font-size:14px}.ripple-item strong{font-size:15px}.ripple-empty{color:var(--mut);font-size:13px;margin:8px 0 0}.ripple-insight{font-size:13px;color:var(--txt);margin:10px 0 0;padding-top:8px;border-top:1px solid var(--line)}
 @media(max-width:860px){.reg{grid-template-columns:1fr}.slgrid{grid-template-columns:1fr}}
 
 /* BodyVerse light visual refresh — existing simulation and interactions retained */
@@ -217,6 +218,7 @@ button.ghost{background:#fff}
           <h2 style="font-size:18px">What if you change a habit?</h2>
           <div class="banner" id="banner"><span>What-if on. Cards show change vs the original.</span><button class="btn ghost" id="reset">Reset</button></div>
           <div id="whatRows"></div>
+          <div class="ripple" id="ripplePanel" aria-live="polite"></div>
         </section>
       </div>
     </div>
@@ -507,7 +509,26 @@ function update(){
   }).join('');
 
   renderWhy(an,F);
+  renderRipple(B,F,whatif);
   renderFut(an);
+}
+
+function renderRipple(B,F,whatif){
+  const changed=HABITS.filter(h=>inp[h.k]!==baseInp[h.k]);
+  if(!whatif){
+    $('ripplePanel').innerHTML=`<div class="ripple-head"><b>🌊 Body Ripple Engine</b><span class="k">LIVE SIMULATION</span></div><p class="ripple-empty">Move any What-if slider above. See how one lifestyle change ripples across all five body systems on Day ${day}.</p>`;
+    return;
+  }
+  const effects=SYS.map(([k,n])=>({k,n,d:F.sys[k]-B.sys[k],v:F.sys[k]})).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d));
+  const changedText=changed.map(h=>`${h.label}: ${h.fmt(baseInp[h.k])} → ${h.fmt(inp[h.k])}`).join(' · ');
+  const strongest=effects[0];
+  const meaningful=effects.filter(x=>Math.abs(x.d)>=0.5);
+  $('ripplePanel').innerHTML=`
+    <div class="ripple-head"><b>🌊 Body Ripple Engine</b><span class="k">DAY ${day} IMPACT</span></div>
+    <p class="note">Changed: ${esc(changedText)}. Compared with your original day.</p>
+    <div class="ripple-grid">${effects.map(x=>`<div class="ripple-item"><b>${x.n}</b><strong class="${x.d>0.4?'up':x.d<-.4?'down':''}">${x.d>0.4?'▲ +':x.d<-.4?'▼ ':''}${Math.abs(x.d)<0.5?'—':r(Math.abs(x.d))}</strong></div>`).join('')}</div>
+    <p class="ripple-insight">${meaningful.length?`<b>Biggest ripple:</b> ${strongest.n} changes by ${strongest.d>0?'+':''}${r(strongest.d)} points. ${meaningful.length} of 5 systems show a measurable change in this illustrative model.`:'<b>Ripple:</b> The change has not produced a measurable system-score shift yet. Try a larger adjustment or move the day slider forward.'}</p>
+    <p class="note">Rule-based educational simulation — not a medical prediction.</p>`;
 }
 
 function renderWhy(an,F){
