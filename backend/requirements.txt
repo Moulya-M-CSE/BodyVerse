@@ -1,0 +1,9 @@
+
+Flask
+Flask-SQLAlchemy
+Flask-JWT-Extended
+Flask-Cors
+Flask-Limiter
+python-dotenv
+psycopg[binary]
+gunicorn
