@@ -88,6 +88,8 @@ button.ghost{background:transparent;border:1px solid var(--line);color:var(--txt
 h4{margin:14px 0 6px;font:700 11px ui-monospace,Consolas,monospace;letter-spacing:.1em;color:var(--gold)}
 footer{color:var(--mut);font-size:12px;text-align:center;padding:18px 0 30px}
 @media(max-width:860px){.main,.futgrid{grid-template-columns:1fr}.personas{grid-template-columns:1fr 1fr}.scores{grid-template-columns:repeat(2,1fr)}}
+.auth-shell{max-width:920px;margin:28px auto 50px;display:grid;grid-template-columns:1.05fr .95fr;gap:16px;align-items:stretch}.auth-hero{background:linear-gradient(145deg,#151f42,#10172b 65%,#21152c);border:1px solid #34416d;border-radius:20px;padding:28px;display:flex;flex-direction:column;justify-content:space-between;min-height:430px}.auth-hero h2{font-size:clamp(28px,4vw,42px);line-height:1.08;margin:18px 0 10px}.auth-hero p{color:var(--mut);max-width:420px}.auth-form{padding:24px}.auth-form h2{margin:0 0 5px}.auth-form .f{margin-top:12px}.auth-form .f input{width:100%}.auth-switch{color:var(--mut);font-size:13px;margin-top:14px}.auth-switch button,.textbtn{background:none;border:0;color:#8eb5ff;text-decoration:underline;cursor:pointer;font:inherit;padding:0}.auth-error{color:#ff8a94;min-height:20px;font-size:13px}.dashgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}.dashcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}.dashcard b{font-size:26px;display:block;color:var(--gold)}.dashcard small{color:var(--mut)}.dashlinks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.dashlinks button{min-height:100px;text-align:left;background:var(--card2);border:1px solid var(--line);border-radius:14px;color:var(--txt);padding:15px;cursor:pointer;font:inherit}.dashlinks button:hover{border-color:var(--blue)}
+@media(max-width:860px){.auth-shell{grid-template-columns:1fr}.auth-hero{min-height:250px}.dashgrid,.dashlinks{grid-template-columns:1fr}}
 [hidden]{display:none!important}
 .page h2{margin:0 0 4px;font-size:22px}
 .reg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:10px}
@@ -121,40 +123,56 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:18px 0 30px}
 </header>
 
 <div class="wrap nav" id="nav" hidden>
-  <div class="who">Hi, <span id="who"></span> <button class="btn ghost" id="switch" style="margin-left:6px;padding:5px 10px">Switch user</button></div>
+  <div class="who">Hi, <span id="who"></span> <button class="btn ghost" id="switch" style="margin-left:6px;padding:5px 10px">Sign out</button></div>
   <div class="steps">
-    <button class="tab" data-page="input">1 · Your day</button>
-    <button class="tab" data-page="twin">2 · Your twin</button>
-    <button class="tab" data-page="future">3 · Futures</button>
+    <button class="tab" data-page="dashboard">Dashboard</button>
+    <button class="tab" data-page="input">Daily Habits</button>
+    <button class="tab" data-page="twin">My Digital Twin</button>
+    <button class="tab" data-page="future">Future Simulator</button>
   </div>
 </div>
 
 <main class="wrap">
 
-  <!-- PAGE 0: REGISTER -->
+  <!-- PUBLIC AUTH PAGE -->
   <section id="pg-register" class="page">
-    <p class="hook">Trackers record what you did. <b>BodyVerse simulates what it does to your body, day after day, and explains why.</b></p>
-    <div class="reg">
-      <form class="card" id="regForm" novalidate>
-        <h2>Create your profile</h2>
-        <p class="note" style="margin-bottom:12px">Your twin starts from your own body. Takes 20 seconds.</p>
-        <label class="f">Name<input id="f-name" maxlength="24" autocomplete="off" placeholder="e.g. Aarav"></label>
-        <div class="f2">
-          <label class="f">Age<input id="f-age" type="number" inputmode="numeric" placeholder="20"></label>
-          <label class="f">Height (cm)<input id="f-height" type="number" inputmode="numeric" placeholder="170"></label>
-          <label class="f">Weight (kg)<input id="f-weight" type="number" inputmode="decimal" placeholder="65"></label>
-        </div>
-        <label class="f">How active are you usually?
-          <select id="f-act"><option value="low">Mostly sitting</option><option value="mid" selected>Moderately active</option><option value="high">Very active</option></select>
-        </label>
-        <div class="err" id="formErr"></div>
-        <button class="btn big" type="submit">Create profile and continue →</button>
-      </form>
-      <div class="card">
-        <h2>Members <span id="memCount" style="color:var(--gold);font-size:16px"></span></h2>
-        <p class="note" style="margin-bottom:12px">Up to 5 members. Already registered? Pick your name to continue. Profiles are saved in this browser only.</p>
-        <div id="members"></div>
+    <div class="auth-shell">
+      <div class="auth-hero">
+        <div><span class="tag">YOUR PERSONAL DIGITAL TWIN</span><h2>Understand how your habits shape your body.</h2><p>BodyVerse connects daily lifestyle choices with an illustrative, interactive simulation of five body systems.</p></div>
+        <div class="note">Private accounts · Personal progress · Interactive what-if simulation</div>
       </div>
+      <div class="card auth-form">
+        <div class="tabs"><button class="tab on" id="showLogin" type="button">Sign in</button><button class="tab" id="showSignup" type="button">Create account</button></div>
+        <form id="loginForm" novalidate>
+          <h2>Welcome back</h2><p class="note">Sign in to continue to your personal BodyVerse.</p>
+          <label class="f">Email address<input id="login-email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+          <label class="f">Password<input id="login-password" type="password" autocomplete="current-password" required placeholder="Enter your password"></label>
+          <div class="auth-error" id="loginErr" role="alert"></div>
+          <button class="btn big" type="submit">Sign in →</button>
+          <p class="auth-switch"><button class="textbtn" id="forgotBtn" type="button">Forgot password?</button> · New to BodyVerse? <button class="textbtn" id="signupLink" type="button">Create an account</button></p>
+        </form>
+        <form id="signupForm" novalidate hidden>
+          <h2>Create your account</h2><p class="note">One account. One private Digital Twin.</p>
+          <label class="f">Full name<input id="signup-name" maxlength="100" autocomplete="name" required placeholder="Your name"></label>
+          <label class="f">Email address<input id="signup-email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+          <label class="f">Password<input id="signup-password" type="password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters"></label>
+          <label class="f">Confirm password<input id="signup-confirm" type="password" minlength="8" autocomplete="new-password" required placeholder="Re-enter password"></label>
+          <div class="f2"><label class="f">Age<input id="signup-age" type="number" min="1" max="120" required placeholder="Age"></label><label class="f">Height (cm)<input id="signup-height" type="number" min="50" max="250" required placeholder="170"></label><label class="f">Weight (kg)<input id="signup-weight" type="number" min="10" max="400" required placeholder="65"></label></div>
+          <label class="f">Activity level<select id="signup-activity"><option value="low">Mostly sitting</option><option value="moderate" selected>Moderately active</option><option value="high">Very active</option><option value="athlete">Athlete</option></select></label>
+          <div class="auth-error" id="signupErr" role="alert"></div>
+          <button class="btn big" type="submit">Create account →</button>
+          <p class="auth-switch">Already registered? <button class="textbtn" id="loginLink" type="button">Sign in</button></p>
+        </form>
+        <div id="forgotPanel" hidden><h2>Reset password</h2><p class="note">Password reset email delivery needs to be configured on the backend. For now, contact the BodyVerse administrator to reset your account password.</p><button class="btn ghost" id="backLogin" type="button">← Back to sign in</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRIVATE DASHBOARD -->
+  <section id="pg-dashboard" class="page" hidden>
+    <div class="card"><div class="k">YOUR PERSONAL WORKSPACE</div><h2>Welcome to BodyVerse, <span id="dashName" style="color:var(--gold)"></span></h2><p class="note">Your lifestyle data, Digital Twin and simulations in one place.</p>
+      <div class="dashgrid"><div class="dashcard"><small>RECORDED DAYS</small><b id="dashDays">0</b><small>Daily habit entries saved</small></div><div class="dashcard"><small>AGE</small><b id="dashAge">—</b><small>Profile information</small></div><div class="dashcard"><small>BODY MASS INDEX</small><b id="dashBMI">—</b><small>Calculated from profile details</small></div></div>
+      <h2>Continue your journey</h2><div class="dashlinks"><button data-goto="input"><b>Daily Habits →</b><br><small>Record today's lifestyle</small></button><button data-goto="twin"><b>My Digital Twin →</b><br><small>Explore your simulated body</small></button><button data-goto="future"><b>Future Simulator →</b><br><small>Compare two possible futures</small></button></div>
     </div>
   </section>
 
@@ -166,7 +184,7 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:18px 0 30px}
       <div class="k" style="margin-top:12px">QUICK FILL (OPTIONAL)</div>
       <div class="presets" id="presets"></div>
       <div id="inputRows" class="slgrid"></div>
-      <div class="actions"><span class="note">Saved automatically.</span><button class="btn big" id="toTwin" style="width:auto;padding:12px 22px">Create my twin →</button></div>
+      <div class="actions"><span class="note">Save your daily entry to your account.</span><button class="btn big" id="toTwin" style="width:auto;padding:12px 22px">Create my twin →</button></div>
     </div>
   </section>
 
@@ -331,38 +349,43 @@ const HABITS=[
   {k:'stress',label:'Stress',min:0,max:10,step:1,fmt:v=>v+'/10'}
 ];
 const ACT={low:{label:'Mostly sitting',fit:30},mid:{label:'Moderately active',fit:45},high:{label:'Very active',fit:65}};
-const MAXU=5;
-
-let users=[],user=null,start,inp,baseInp,day=0,sel='neural',timer=null;
+const API_BASE=(window.BODYVERSE_API_URL||'http://127.0.0.1:5000').replace(/\/$/,'');
+let token=sessionStorage.getItem('bv_access_token')||'',user=null,start,inp,baseInp,day=0,sel='neural',timer=null;
 const SL=[];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sysName=k=>SYS.find(x=>x[0]===k)[1];
 
-/* ---------- members (saved in this browser) ---------- */
-function loadUsers(){try{users=JSON.parse(localStorage.getItem('bv_users')||'[]');if(!Array.isArray(users))users=[];}catch(e){users=[];}}
-function saveUsers(){try{localStorage.setItem('bv_users',JSON.stringify(users));}catch(e){}}
-function registerUser(v){
-  const name=String(v.name||'').trim();
-  if(name.length<2)return 'Enter your name (at least 2 letters).';
-  const age=+v.age,h=+v.height,w=+v.weight;
-  if(!(age>=10&&age<=100))return 'Age must be between 10 and 100.';
-  if(!(h>=120&&h<=220))return 'Height must be between 120 and 220 cm.';
-  if(!(w>=30&&w<=200))return 'Weight must be between 30 and 200 kg.';
-  if(users.some(u=>u.name.toLowerCase()===name.toLowerCase()))return 'That name is already registered. Pick it from the member list.';
-  if(users.length>=MAXU)return 'There are already 5 members. Remove one to add another.';
-  const u={id:'u'+Date.now(),name,age,height:h,weight:w,activity:ACT[v.activity]?v.activity:'mid',inp:{...PRESETS[3].inp}};
-  users.push(u);saveUsers();return u;
+/* ---------- API + authenticated account ---------- */
+async function api(path,options={}){
+  const headers={'Content-Type':'application/json',...(options.headers||{})};
+  if(token)headers.Authorization='Bearer '+token;
+  const response=await fetch(API_BASE+path,{...options,headers});
+  const body=await response.json().catch(()=>({message:'Unexpected server response.'}));
+  if(!response.ok)throw new Error(body.message||'Request failed.');
+  return body;
 }
-function setUser(u){
-  user=u;inp={...u.inp};baseInp={...inp};day=0;sel='neural';
-  start={sleepDebt:10,fatigue:20,fitness:ACT[u.activity].fit,metabolic:62,stressLoad:30,weight:u.weight};
-  $('who').textContent=u.name;
+function authMode(mode){$('loginForm').hidden=mode!=='login';$('signupForm').hidden=mode!=='signup';$('forgotPanel').hidden=mode!=='forgot';$('showLogin').classList.toggle('on',mode==='login');$('showSignup').classList.toggle('on',mode==='signup');$('loginErr').textContent='';$('signupErr').textContent='';}
+function setUserFromApi(u,p){
+  const act=(p&&p.activity_level)||'moderate';
+  user={id:u.id,name:u.name,email:u.email,age:p?.age||20,height:p?.height_cm||170,weight:p?.weight_kg||65,activity:act==='moderate'?'mid':act,inp:{...PRESETS[3].inp}};
+  inp={...user.inp};baseInp={...inp};day=0;sel='neural';
+  start={sleepDebt:10,fatigue:20,fitness:ACT[user.activity]?.fit||45,metabolic:62,stressLoad:30,weight:user.weight};
+  $('who').textContent=user.name;
 }
-function renderMembers(){
-  $('memCount').textContent=`(${users.length}/${MAXU})`;
-  $('members').innerHTML=users.length?users.map(u=>`<div class="mem"><div><b>${esc(u.name)}</b><small>${u.age} yrs · ${u.height} cm · ${u.weight} kg · ${ACT[u.activity].label}</small></div><div><button class="btn" data-use="${u.id}">Continue</button> <button class="btn ghost" data-del="${u.id}" aria-label="Remove ${esc(u.name)}">✕</button></div></div>`).join(''):'<p class="note">No members yet. Create the first profile.</p>';
+async function enterAccount(data){
+  token=data.access_token;sessionStorage.setItem('bv_access_token',token);setUserFromApi(data.user,data.profile);
+  try{
+    const [dash,habits]=await Promise.all([api('/api/dashboard'),api('/api/habits')]);
+    const profile=dash.profile||data.profile||{};
+    setUserFromApi(dash.user||data.user,profile);
+    const latest=habits.habits?.[0];
+    if(latest){inp={sleep:latest.sleep_hours,mealQ:({poor:2,average:4,good:7,excellent:9}[latest.meal_quality]||6),lateEat:latest.late_eating?1:0,steps:latest.steps/1000,workout:latest.workout_minutes,water:latest.water_liters,screen:latest.screen_hours,stress:latest.stress_level};baseInp={...inp};}
+    $('dashDays').textContent=dash.total_recorded_days??0;$('dashAge').textContent=profile.age??'—';$('dashBMI').textContent=profile.bmi??'—';
+  }catch(err){console.warn('Could not load dashboard data:',err.message);}
+  $('dashName').textContent=user.name;go('dashboard');
 }
+function setUser(u){user=u;}
 
 /* ---------- sliders ---------- */
 function buildRows(elId,ns,keys){
@@ -382,7 +405,7 @@ function syncSliders(){
     else $(`${ns}-s-${k}`).value=inp[k];
   }));
 }
-function touch(){if(user){user.inp={...inp};saveUsers();}update();}
+function touch(){if(user){user.inp={...inp};}update();}
 
 /* ---------- body drawing ---------- */
 function bodySVG(F){
@@ -548,31 +571,53 @@ function play(){
 function go(p,autoplay){
   if(p!=='register'&&!user)p='register';
   if(p!=='twin')stop();
-  ['register','input','twin','future'].forEach(n=>{$('pg-'+n).hidden=(n!==p);});
+  ['register','dashboard','input','twin','future'].forEach(n=>{$('pg-'+n).hidden=(n!==p);});
   $('nav').hidden=!user||p==='register';
   document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('on',b.dataset.page===p));
-  if(p==='register')renderMembers();
+  if(p==='dashboard'&&user){$('dashName').textContent=user.name;}
   if(p==='twin'&&autoplay){baseInp={...inp};day=0;play();}
   else update();
   window.scrollTo(0,0);
 }
 
-/* ---------- wiring ---------- */
-$('regForm').addEventListener('submit',e=>{
-  e.preventDefault();
-  const res=registerUser({name:$('f-name').value,age:$('f-age').value,height:$('f-height').value,weight:$('f-weight').value,activity:$('f-act').value});
-  if(typeof res==='string'){$('formErr').textContent=res;return;}
-  $('formErr').textContent='';$('regForm').reset();
-  setUser(res);go('input');
+/* ---------- authentication + page wiring ---------- */
+$('showLogin').addEventListener('click',()=>authMode('login'));
+$('showSignup').addEventListener('click',()=>authMode('signup'));
+$('signupLink').addEventListener('click',()=>authMode('signup'));
+$('loginLink').addEventListener('click',()=>authMode('login'));
+$('forgotBtn').addEventListener('click',()=>authMode('forgot'));
+$('backLogin').addEventListener('click',()=>authMode('login'));
+$('signupForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('signupErr').textContent='';
+  const name=$('signup-name').value.trim(),email=$('signup-email').value.trim(),password=$('signup-password').value,confirm=$('signup-confirm').value;
+  if(password!==confirm){$('signupErr').textContent='Passwords do not match.';return;}
+  const age=Number($('signup-age').value),height_cm=Number($('signup-height').value),weight_kg=Number($('signup-weight').value),activity_level=$('signup-activity').value;
+  if(!name||!email||password.length<8||!(age>=1&&age<=120)||!(height_cm>=50&&height_cm<=250)||!(weight_kg>=10&&weight_kg<=400)){$('signupErr').textContent='Please complete all fields with valid details. Password must be at least 8 characters.';return;}
+  try{
+    await api('/api/auth/register',{method:'POST',body:JSON.stringify({name,email,password})});
+    const login=await api('/api/auth/login',{method:'POST',body:JSON.stringify({email,password})});
+    token=login.access_token;sessionStorage.setItem('bv_access_token',token);
+    const saved=await api('/api/profile',{method:'PUT',body:JSON.stringify({age,height_cm,weight_kg,activity_level})});
+    login.profile=saved.profile;await enterAccount(login);
+  }catch(err){$('signupErr').textContent=err.message;}
 });
-$('members').addEventListener('click',e=>{
-  const use=e.target.closest('[data-use]'),del=e.target.closest('[data-del]');
-  if(use){const u=users.find(x=>x.id===use.dataset.use);if(u){setUser(u);go('input');}}
-  if(del){const u=users.find(x=>x.id===del.dataset.del);if(u&&confirm(`Remove ${u.name} from this device?`)){users=users.filter(x=>x.id!==u.id);saveUsers();if(user&&user.id===u.id)user=null;renderMembers();}}
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('loginErr').textContent='';
+  try{const data=await api('/api/auth/login',{method:'POST',body:JSON.stringify({email:$('login-email').value.trim(),password:$('login-password').value})});await enterAccount(data);}
+  catch(err){$('loginErr').textContent=err.message;}
 });
-$('switch').addEventListener('click',()=>{user=null;go('register');});
+$('switch').addEventListener('click',()=>{stop();token='';sessionStorage.removeItem('bv_access_token');user=null;go('register');authMode('login');});
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
-$('toTwin').addEventListener('click',()=>go('twin',true));
+document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.goto)));
+$('toTwin').addEventListener('click',async()=>{
+  try{await saveCurrentHabit();go('twin',true);}catch(err){alert('Could not save your daily habits: '+err.message);}
+});
+async function saveCurrentHabit(){
+  if(!user||!token)throw new Error('Please sign in again.');
+  const meal_quality=inp.mealQ<3?'poor':inp.mealQ<5?'average':inp.mealQ<8?'good':'excellent';
+  await api('/api/habits',{method:'POST',body:JSON.stringify({date:new Date().toISOString().slice(0,10),sleep_hours:inp.sleep,meal_quality,late_eating:!!inp.lateEat,steps:Math.round(inp.steps*1000),workout_minutes:Math.round(inp.workout),water_liters:inp.water,screen_hours:inp.screen,stress_level:Math.max(1,Math.round(inp.stress))})});
+  const d=await api('/api/dashboard');$('dashDays').textContent=d.total_recorded_days??0;
+}
 $('toFuture').addEventListener('click',()=>go('future'));
 $('backTwin').addEventListener('click',()=>go('twin'));
 $('backInput').addEventListener('click',()=>go('input'));
@@ -592,8 +637,8 @@ $('scores').addEventListener('click',pick);
 
 buildRows('inputRows','in',HABITS.map(h=>h.k));
 buildRows('whatRows','wi',['sleep','steps','stress','screen']);
-loadUsers();
-go('register');
+authMode('login');
+if(token){api('/api/auth/me').then(async d=>{const profile=await api('/api/profile');await enterAccount({access_token:token,user:d.user,profile:profile.profile});}).catch(()=>{token='';sessionStorage.removeItem('bv_access_token');go('register');});}else go('register');
 </script>
 </body>
 </html>
