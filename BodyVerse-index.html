@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BodyVerse — Your Digital Twin</title>
+<style>
+:root{--bg:#0a0f1e;--card:#121a30;--card2:#18223d;--line:#26325a;--txt:#e8ecf5;--mut:#8f9bbd;--red:#e0293a;--gold:#d4a84b;--green:#37d67a;--blue:#4c8dff}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#1a2350 0,var(--bg) 60%) fixed;color:var(--txt);font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;line-height:1.45}
+.wrap{max-width:1100px;margin:0 auto;padding:0 14px}
+header{padding:22px 0 8px}
+.tag{display:inline-block;font:600 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.08em;color:#ff7b86;border:1px solid #6b2430;background:#2a1018;padding:6px 10px;border-radius:99px}
+h1{margin:10px 0 0;font-size:clamp(38px,8vw,64px);font-weight:900;letter-spacing:-.02em;line-height:1}
+h1 span{color:var(--red)}
+.sub{color:var(--gold);font-style:italic;font-family:Georgia,serif;margin:4px 0 8px;font-size:18px}
+.hook{color:var(--mut);margin:0 0 6px;max-width:680px}
+.hook b{color:var(--txt)}
+.personas{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;text-align:left;color:var(--txt);font:inherit;transition:.15s}
+.pcard:hover{border-color:#4a5c9a}
+.pcard.on{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset,0 0 18px #e0293a33}
+.pcard b{display:block;font-size:15px}
+.pcard small{color:var(--mut);display:block;font-size:12px;margin-top:2px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.twinhead{display:flex;justify-content:space-between;align-items:flex-end}
+.k{font:600 10px/1 ui-monospace,Consolas,monospace;letter-spacing:.1em;color:var(--mut)}
+.idx{font-size:44px;font-weight:900;line-height:1.05}
+.daylabel{font:600 13px ui-monospace,Consolas,monospace;color:var(--gold);text-align:right}
+#bodyWrap svg{width:100%;max-width:400px;display:block;margin:0 auto;height:auto}
+#bodyWrap [data-sys]{cursor:pointer}
+.lbl{font:700 9px ui-monospace,Consolas,monospace;fill:#9fb0e0;letter-spacing:.08em}
+.val{font:800 15px 'Segoe UI',sans-serif}
+.beat{transform-box:fill-box;transform-origin:center;animation:beat var(--d,1s) infinite ease-in-out}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.2)}30%{transform:scale(1)}45%{transform:scale(1.1)}}
+.pulse{animation:pulse 2.4s infinite ease-in-out}
+@keyframes pulse{0%,100%{opacity:.85}50%{opacity:1}}
+.scrub{display:flex;align-items:center;gap:10px;margin-top:6px}
+.scrub input{flex:1;accent-color:var(--red)}
+button.btn{background:var(--red);color:#fff;border:0;border-radius:10px;padding:8px 12px;font:700 13px inherit;cursor:pointer;white-space:nowrap}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--txt)}
+.note{color:var(--mut);font-size:12px;margin:6px 0 0}
+.ext{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-top:10px}
+.chip{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.chip .k{margin-bottom:4px}
+.chip b{font-size:16px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tab{flex:1;background:var(--card2);border:1px solid var(--line);color:var(--mut);border-radius:10px;padding:9px;font:700 13px inherit;cursor:pointer}
+.tab.on{color:#fff;border-color:var(--red);background:#2a1620}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin-bottom:11px;align-items:center}
+.row label{font-weight:600;font-size:14px}
+.row label small{color:var(--mut);font-weight:400}
+.row b{font-size:14px;color:var(--gold)}
+.row input[type=range]{grid-column:1/3;width:100%;accent-color:var(--red)}
+.switch{grid-column:1/3;display:flex;gap:6px}
+.switch button{flex:1;background:var(--card2);border:1px solid var(--line);color:var(--mut);border-radius:9px;padding:6px;cursor:pointer;font:600 13px inherit}
+.switch button.on{border-color:var(--red);color:#fff;background:#2a1620}
+.banner{background:#2a2410;border:1px solid #6b5a22;color:#f1d98a;border-radius:10px;padding:8px 10px;font-size:13px;margin-bottom:10px;display:none;justify-content:space-between;align-items:center;gap:8px}
+.why h3{margin:0 0 2px;font-size:20px}
+.pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;margin-left:6px;color:#0a0f1e}
+.chain{list-style:none;margin:12px 0;padding:0}
+.chain li{display:grid;grid-template-columns:54px 1fr;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:9px 10px;margin-bottom:8px}
+.delta{font-weight:800;font-size:16px;align-self:center;text-align:center}
+.up{color:var(--green)}.down{color:#ff6b78}
+.chain b{font-size:13px}
+.chain p{margin:1px 0 0;color:var(--mut);font-size:13px}
+.fix{border-left:3px solid var(--green);background:#0f2a22;padding:9px 12px;border-radius:0 10px 10px 0;font-size:14px}
+.links{font-size:13px;color:var(--mut);padding-left:18px;margin:6px 0 0}
+.scores{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 0}
+.sc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;cursor:pointer;color:var(--txt);text-align:left;font:inherit}
+.sc.on{border-color:#fff}
+.sc .n{font-size:26px;font-weight:900}
+.sc .d{font-size:12px;font-weight:700}
+.bar{height:6px;background:#0c1226;border-radius:9px;overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%;border-radius:9px;transition:width .3s}
+.fut h2{margin:0 0 2px;font-size:22px}
+.futgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;margin-top:10px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mut);margin:4px 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.cmp{display:grid;grid-template-columns:78px 1fr 62px;gap:4px 8px;align-items:center;font-size:13px;margin-bottom:6px}
+.cmp .bar{margin:2px 0}
+.rank{margin:0;padding:0;list-style:none}
+.rank li{display:flex;justify-content:space-between;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:14px}
+.rank b{color:var(--green)}
+.warn{background:#2a1018;border:1px solid #6b2430;color:#ffb0b8;border-radius:10px;padding:9px 12px;font-size:14px;margin-top:8px}
+.good{background:#0f2a22;border-color:#1f6b50;color:#9ef0c6}
+h4{margin:14px 0 6px;font:700 11px ui-monospace,Consolas,monospace;letter-spacing:.1em;color:var(--gold)}
+footer{color:var(--mut);font-size:12px;text-align:center;padding:18px 0 30px}
+@media(max-width:860px){.main,.futgrid{grid-template-columns:1fr}.personas{grid-template-columns:1fr 1fr}.scores{grid-template-columns:repeat(2,1fr)}}
+.auth-shell{max-width:920px;margin:28px auto 50px;display:grid;grid-template-columns:1.05fr .95fr;gap:16px;align-items:stretch}.auth-hero{background:linear-gradient(145deg,#151f42,#10172b 65%,#21152c);border:1px solid #34416d;border-radius:20px;padding:28px;display:flex;flex-direction:column;justify-content:space-between;min-height:430px}.auth-hero h2{font-size:clamp(28px,4vw,42px);line-height:1.08;margin:18px 0 10px}.auth-hero p{color:var(--mut);max-width:420px}.auth-form{padding:24px}.auth-form h2{margin:0 0 5px}.auth-form .f{margin-top:12px}.auth-form .f input{width:100%}.auth-switch{color:var(--mut);font-size:13px;margin-top:14px}.auth-switch button,.textbtn{background:none;border:0;color:#8eb5ff;text-decoration:underline;cursor:pointer;font:inherit;padding:0}.auth-error{color:#ff8a94;min-height:20px;font-size:13px}.dashgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}.dashcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}.dashcard b{font-size:26px;display:block;color:var(--gold)}.dashcard small{color:var(--mut)}.dashlinks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.dashlinks button{min-height:100px;text-align:left;background:var(--card2);border:1px solid var(--line);border-radius:14px;color:var(--txt);padding:15px;cursor:pointer;font:inherit}.dashlinks button:hover{border-color:var(--blue)}
+@media(max-width:860px){.auth-shell{grid-template-columns:1fr}.auth-hero{min-height:250px}.dashgrid,.dashlinks{grid-template-columns:1fr}}
+[hidden]{display:none!important}
+.page h2{margin:0 0 4px;font-size:22px}
+.reg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:10px}
+.f{display:block;font-weight:600;font-size:14px;margin-bottom:12px}
+.f input,.f select{display:block;width:100%;margin-top:5px;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:11px 12px;color:var(--txt);font:inherit;font-size:16px}
+.f input:focus,.f select:focus{outline:2px solid var(--red);border-color:transparent}
+.f2{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.err{color:#ff8a94;font-size:13px;min-height:18px;margin-bottom:8px}
+.big{width:100%;padding:13px;font-size:15px}
+.mem{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.mem b{display:block}.mem small{color:var(--mut)}
+.mem .btn{padding:7px 10px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:6px 0 12px}
+.nav .steps{display:flex;gap:6px;flex:1;min-width:260px}
+.who{font-weight:700}
+.who span{color:var(--gold)}
+.actions{display:flex;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.presets button{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:99px;padding:7px 12px;font:600 13px inherit;cursor:pointer}
+.presets button:hover{border-color:var(--red)}
+.slgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+.stack>.card{margin-bottom:14px}
+@media(max-width:860px){.reg{grid-template-columns:1fr}.slgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <span class="tag">BETATHON 2026 • TRACK: FITNESS</span>
+  <h1>BODY<span>VERSE</span></h1>
+  <p class="sub">Your Life. Your Body. Your Digital Twin.</p>
+</header>
+
+<div class="wrap nav" id="nav" hidden>
+  <div class="who">Hi, <span id="who"></span> <button class="btn ghost" id="switch" style="margin-left:6px;padding:5px 10px">Sign out</button></div>
+  <div class="steps">
+    <button class="tab" data-page="dashboard">Dashboard</button>
+    <button class="tab" data-page="input">Daily Habits</button>
+    <button class="tab" data-page="twin">My Digital Twin</button>
+    <button class="tab" data-page="future">Future Simulator</button>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <!-- PUBLIC AUTH PAGE -->
+  <section id="pg-register" class="page">
+    <div class="auth-shell">
+      <div class="auth-hero">
+        <div><span class="tag">YOUR PERSONAL DIGITAL TWIN</span><h2>Understand how your habits shape your body.</h2><p>BodyVerse connects daily lifestyle choices with an illustrative, interactive simulation of five body systems.</p></div>
+        <div class="note">Private accounts · Personal progress · Interactive what-if simulation</div>
+      </div>
+      <div class="card auth-form">
+        <div class="tabs"><button class="tab on" id="showLogin" type="button">Sign in</button><button class="tab" id="showSignup" type="button">Create account</button></div>
+        <form id="loginForm" novalidate>
+          <h2>Welcome back</h2><p class="note">Sign in to continue to your personal BodyVerse.</p>
+          <label class="f">Email address<input id="login-email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+          <label class="f">Password<input id="login-password" type="password" autocomplete="current-password" required placeholder="Enter your password"></label>
+          <div class="auth-error" id="loginErr" role="alert"></div>
+          <button class="btn big" type="submit">Sign in →</button>
+          <p class="auth-switch"><button class="textbtn" id="forgotBtn" type="button">Forgot password?</button> · New to BodyVerse? <button class="textbtn" id="signupLink" type="button">Create an account</button></p>
+        </form>
+        <form id="signupForm" novalidate hidden>
+          <h2>Create your account</h2><p class="note">One account. One private Digital Twin.</p>
+          <label class="f">Full name<input id="signup-name" maxlength="100" autocomplete="name" required placeholder="Your name"></label>
+          <label class="f">Email address<input id="signup-email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+          <label class="f">Password<input id="signup-password" type="password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters"></label>
+          <label class="f">Confirm password<input id="signup-confirm" type="password" minlength="8" autocomplete="new-password" required placeholder="Re-enter password"></label>
+          <div class="f2"><label class="f">Age<input id="signup-age" type="number" min="1" max="120" required placeholder="Age"></label><label class="f">Height (cm)<input id="signup-height" type="number" min="50" max="250" required placeholder="170"></label><label class="f">Weight (kg)<input id="signup-weight" type="number" min="10" max="400" required placeholder="65"></label></div>
+          <label class="f">Activity level<select id="signup-activity"><option value="low">Mostly sitting</option><option value="moderate" selected>Moderately active</option><option value="high">Very active</option><option value="athlete">Athlete</option></select></label>
+          <div class="auth-error" id="signupErr" role="alert"></div>
+          <button class="btn big" type="submit">Create account →</button>
+          <p class="auth-switch">Already registered? <button class="textbtn" id="loginLink" type="button">Sign in</button></p>
+        </form>
+        <div id="forgotPanel" hidden><h2>Reset password</h2><p class="note">Password reset email delivery needs to be configured on the backend. For now, contact the BodyVerse administrator to reset your account password.</p><button class="btn ghost" id="backLogin" type="button">← Back to sign in</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRIVATE DASHBOARD -->
+  <section id="pg-dashboard" class="page" hidden>
+    <div class="card"><div class="k">YOUR PERSONAL WORKSPACE</div><h2>Welcome to BodyVerse, <span id="dashName" style="color:var(--gold)"></span></h2><p class="note">Your lifestyle data, Digital Twin and simulations in one place.</p>
+      <div class="dashgrid"><div class="dashcard"><small>RECORDED DAYS</small><b id="dashDays">0</b><small>Daily habit entries saved</small></div><div class="dashcard"><small>AGE</small><b id="dashAge">—</b><small>Profile information</small></div><div class="dashcard"><small>BODY MASS INDEX</small><b id="dashBMI">—</b><small>Calculated from profile details</small></div></div>
+      <h2>Continue your journey</h2><div class="dashlinks"><button data-goto="input"><b>Daily Habits →</b><br><small>Record today's lifestyle</small></button><button data-goto="twin"><b>My Digital Twin →</b><br><small>Explore your simulated body</small></button><button data-goto="future"><b>Future Simulator →</b><br><small>Compare two possible futures</small></button></div>
+    </div>
+  </section>
+
+  <!-- PAGE 1: DAILY INPUT -->
+  <section id="pg-input" class="page" hidden>
+    <div class="card">
+      <h2>Tell us about your day</h2>
+      <p class="note">Set what a typical day looks like for you. Your twin repeats it for 30 days.</p>
+      <div class="k" style="margin-top:12px">QUICK FILL (OPTIONAL)</div>
+      <div class="presets" id="presets"></div>
+      <div id="inputRows" class="slgrid"></div>
+      <div class="actions"><span class="note">Save your daily entry to your account.</span><button class="btn big" id="toTwin" style="width:auto;padding:12px 22px">Create my twin →</button></div>
+    </div>
+  </section>
+
+  <!-- PAGE 2: TWIN -->
+  <section id="pg-twin" class="page" hidden>
+    <div class="main">
+      <section class="card">
+        <div class="twinhead">
+          <div><div class="k" id="twinTitle">TWIN HEALTH INDEX</div><div class="idx" id="idx">--</div></div>
+          <div class="daylabel" id="dayLabel"></div>
+        </div>
+        <div id="bodyWrap"></div>
+        <div class="scrub">
+          <button class="btn" id="play">▶ Play 30 days</button>
+          <input type="range" id="day" min="0" max="30" value="0" aria-label="Day">
+        </div>
+        <p class="note" id="scrubNote"></p>
+        <div class="ext" id="ext"></div>
+      </section>
+      <div class="stack">
+        <section class="card why" id="why"></section>
+        <section class="card">
+          <h2 style="font-size:18px">What if you change a habit?</h2>
+          <div class="banner" id="banner"><span>What-if on. Cards show change vs the original.</span><button class="btn ghost" id="reset">Reset</button></div>
+          <div id="whatRows"></div>
+        </section>
+      </div>
+    </div>
+    <section class="scores" id="scores"></section>
+    <div class="actions"><button class="btn ghost" id="backInput">← Edit my day</button><button class="btn" id="toFuture" style="padding:12px 22px">See my futures →</button></div>
+  </section>
+
+  <!-- PAGE 3: FUTURES -->
+  <section id="pg-future" class="page" hidden>
+    <section class="card fut" id="fut"></section>
+    <div class="actions"><button class="btn ghost" id="backTwin">← Back to my twin</button><button class="btn ghost" id="backInput2">Edit my day</button></div>
+  </section>
+
+</main>
+
+<footer class="wrap">Illustrative rule-based simulation for learning. Not medical advice. · BodyVerse — Your Life. Your Body. Your Digital Twin.</footer>
+
+<script>
+// ===ENGINE START===
+const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+const r=Math.round;
+const SYS=[['neural','Neural'],['cardio','Cardio'],['muscular','Muscular'],['digestive','Digestive'],['metabolic','Metabolic']];
+const BASE={neural:85,cardio:40,muscular:30,digestive:85,metabolic:20};
+
+// Targets used for the "improved" future
+const TARGET={sleep:v=>Math.max(v,7.8),mealQ:v=>Math.max(v,7),lateEat:()=>0,steps:v=>Math.max(v,9),workout:v=>Math.max(v,40),water:v=>Math.max(v,2.5),screen:v=>Math.min(v,5),stress:v=>Math.min(v,4)};
+const GROUPS={sleep:['sleep'],meals:['mealQ','lateEat'],steps:['steps'],workout:['workout'],water:['water'],screen:['screen'],stress:['stress']};
+const GNAME={sleep:'Sleep ~8h',meals:'Better meals, none late',steps:'Walk 9k steps',workout:'Exercise 40 min',water:'Drink 2.5 L water',screen:'Screens under 5h',stress:'Stress down to 4/10'};
+
+// One simulated day: yesterday's body + today's habits => today's body
+function step(s,i){
+  const n={...s};
+  n.sleepDebt=clamp(s.sleepDebt*0.95+(i.sleep<7.5?(7.5-i.sleep)*1.7:-(i.sleep-7.5)*3));
+  n.stressLoad=clamp(s.stressLoad*0.85+i.stress*1.4+s.sleepDebt*0.03);
+  n.fatigue=clamp(s.fatigue*0.6+i.workout*0.15+i.stress*1.5+Math.max(0,7-i.sleep)*5+s.sleepDebt*0.1-(i.sleep>=7.5?6:0));
+  const gain=(i.steps/10*0.7+i.workout/30*1.0)*(1-s.fitness/130)*(1-s.sleepDebt/200);
+  n.fitness=clamp(s.fitness+gain-0.9);
+  n.metabolic=clamp(s.metabolic+(i.mealQ-5)*0.3-i.lateEat*0.5+(i.steps>=8?0.3:i.steps<4?-0.3:0)+(i.water>=2?0.15:-0.15)-s.sleepDebt*0.005+(60-s.metabolic)*0.04);
+  const dw=(5-i.mealQ)*0.012+i.lateEat*0.01-(i.steps-6)*0.008-i.workout*0.002+(s.stressLoad>60?0.01:0);
+  n.weight=clamp(s.weight+clamp(dw,-0.05,0.07),40,150);
+  return n;
+}
+function simulate(start,inp,days=30){const tl=[{...start}];let s=start;for(let d=0;d<days;d++){s=step(s,inp);tl.push(s);}return tl;}
+
+// Every score is base + named terms, so every number can explain itself
+function terms(k,s,i){
+  const sd=s.sleepDebt,sl=s.stressLoad,fit=s.fitness,fat=s.fatigue,T=[];
+  const add=(l,v,why)=>T.push({l,v,why});
+  if(k==='neural'){
+    add('Sleep debt',-sd*0.5,`Sleep debt is ${r(sd)}/100 (you sleep ${i.sleep}h vs ~7.5h needed) → slower focus, weaker memory consolidation.`);
+    add('Stress load',-sl*0.2,`Chronic stress at ${r(sl)}/100 keeps cortisol high → scattered attention and worse mood.`);
+    add('Screen time',-Math.max(0,i.screen-5)*2,`${i.screen}h of screens → eye and brain strain, delayed melatonin.`);
+    add('Hydration',i.water<1.5?-(1.5-i.water)*10:0,`Only ${i.water}L of water → even mild dehydration hurts concentration.`);
+    add('Fitness',fit*0.1,`Regular movement (fitness ${r(fit)}/100) improves blood flow to the brain.`);
+  }
+  if(k==='cardio'){
+    add('Fitness',fit*0.5,`Fitness level ${r(fit)}/100 → a stronger heart pumps more per beat.`);
+    add('Stress load',-sl*0.25,`Stress load ${r(sl)}/100 → raised heart rate and blood pressure.`);
+    add('Sleep debt',-sd*0.15,`Sleep debt ${r(sd)}/100 → the heart gets less overnight recovery.`);
+    add('Daily movement',i.steps>=8?6:i.steps<4?-6:0,i.steps>=8?`${i.steps}k steps/day keeps circulation active.`:`Only ${i.steps}k steps/day → low daily cardiovascular load.`);
+    add('Hydration',i.water<1.5?-4:0,`Low water thickens blood slightly → the heart works harder.`);
+  }
+  if(k==='muscular'){
+    add('Training history',fit*0.45,`Fitness ${r(fit)}/100 reflects muscle you have built and kept.`);
+    add('Training today',Math.min(i.workout,60)*0.2,`${i.workout} min of exercise → fresh stimulus to build muscle.`);
+    add('Poor recovery',-sd*0.2,`Muscle repair happens in deep sleep; sleep debt ${r(sd)}/100 slows it.`);
+    add('Fatigue load',-fat*0.1,`Fatigue ${r(fat)}/100 → muscles stay under-recovered.`);
+    add('Sitting + screens',(i.screen>8&&i.steps<4)?-8:0,`${i.screen}h of screens with ${i.steps}k steps → muscles switch off and posture weakens.`);
+    add('Meal quality',(i.mealQ-5)*1.0,`Meal quality ${i.mealQ}/10 → ${i.mealQ>=5?'enough':'too little'} protein and nutrients to rebuild muscle.`);
+  }
+  if(k==='digestive'){
+    add('Stress load',-sl*0.3,`Stress ${r(sl)}/100 hits the gut-brain axis → slower, irritable digestion.`);
+    add('Meal quality',i.mealQ<6?-(6-i.mealQ)*3:(i.mealQ-6),i.mealQ<6?`Meal quality ${i.mealQ}/10 → processed, low-fibre food strains digestion.`:`Meal quality ${i.mealQ}/10 → balanced meals support the gut.`);
+    add('Late-night eating',-i.lateEat*12,`Eating late → the gut works while the body should rest, and sleep quality drops.`);
+    add('Hydration',i.water<1.5?-8:0,`Low water → slower digestion.`);
+    add('Sleep debt',-sd*0.1,`Poor sleep disrupts the gut's daily rhythm.`);
+    add('Activity',i.steps>=6?4:0,`Walking stimulates gut movement.`);
+  }
+  if(k==='metabolic'){
+    add('Metabolic health',s.metabolic*0.7,`Your long-run eating and activity pattern (metabolic health ${r(s.metabolic)}/100).`);
+    add('Fitness',fit*0.25,`Fitter muscle burns and stores glucose better.`);
+    add('Sleep debt',-sd*0.15,`Sleep debt ${r(sd)}/100 → more insulin resistance and cravings.`);
+    add('Late-night eating',-i.lateEat*6,`Late meals blunt overnight fat metabolism.`);
+  }
+  return T;
+}
+const scoreSys=(k,s,i)=>clamp(BASE[k]+terms(k,s,i).reduce((a,t)=>a+t.v,0));
+
+// Full snapshot of the twin: system scores + external changes
+function frame(s,i){
+  const sys={};SYS.forEach(([k])=>sys[k]=scoreSys(k,s,i));
+  const idx=SYS.reduce((a,[k])=>a+sys[k],0)/5;
+  return{
+    sys,idx,
+    energy:clamp(95-s.fatigue*0.45-s.sleepDebt*0.4+s.fitness*0.15-(i.water<1.5?8:0)),
+    posture:clamp(85-Math.max(0,i.screen-4)*5-(i.steps<4?8:0)+s.fitness*0.2),
+    dark:s.sleepDebt,
+    hr:r(56+(100-sys.cardio)*0.3+s.stressLoad*0.05),
+    weight:s.weight
+  };
+}
+
+// 30-day analysis: current path vs improved path + which habit matters most
+function analyse(start,inp){
+  const cur=simulate(start,inp),curF=cur.map(s=>frame(s,inp));
+  const plan={};Object.keys(TARGET).forEach(k=>plan[k]=TARGET[k](inp[k]));
+  const imp=simulate(start,plan),impF=imp.map(s=>frame(s,plan));
+  const rank=[];
+  for(const g in GROUPS){
+    const p={...inp};GROUPS[g].forEach(k=>p[k]=TARGET[k](inp[k]));
+    const f=frame(simulate(start,p)[30],p);
+    const sysGain={};SYS.forEach(([k])=>sysGain[k]=f.sys[k]-curF[30].sys[k]);
+    rank.push({g,gain:f.idx-curF[30].idx,sysGain});
+  }
+  rank.sort((a,b)=>b.gain-a.gain);
+  return{cur,curF,plan,imp,impF,rank};
+}
+const statusOf=v=>v>=75?'Thriving':v>=55?'Good':v>=35?'Strained':'Critical';
+const col=v=>`hsl(${r(clamp(v)*1.25)} 78% 54%)`;
+// ===ENGINE END===
+
+/* =====================  UI  ===================== */
+const PRESETS=[
+  {name:'Late-night student',inp:{sleep:5,mealQ:3,lateEat:1,steps:3,workout:0,water:1.2,screen:10,stress:8}},
+  {name:'Desk job',inp:{sleep:6.5,mealQ:5,lateEat:0,steps:4,workout:0,water:1.5,screen:9,stress:6}},
+  {name:'Athlete',inp:{sleep:8,mealQ:8,lateEat:0,steps:12,workout:60,water:3,screen:4,stress:3}},
+  {name:'Balanced',inp:{sleep:7,mealQ:6,lateEat:0,steps:6,workout:20,water:2,screen:6,stress:4}}
+];
+const HABITS=[
+  {k:'sleep',label:'Sleep',min:3,max:10,step:.5,fmt:v=>v+'h'},
+  {k:'mealQ',label:'Meal quality',hint:'0 junk → 10 balanced',min:0,max:10,step:1,fmt:v=>v+'/10'},
+  {k:'lateEat',label:'Late-night eating',toggle:true,fmt:v=>v?'Yes':'No'},
+  {k:'steps',label:'Steps',min:0,max:15,step:.5,fmt:v=>v+'k'},
+  {k:'workout',label:'Workout',min:0,max:90,step:5,fmt:v=>v+' min'},
+  {k:'water',label:'Water',min:0,max:4,step:.25,fmt:v=>v+' L'},
+  {k:'screen',label:'Screen time',min:0,max:14,step:.5,fmt:v=>v+'h'},
+  {k:'stress',label:'Stress',min:0,max:10,step:1,fmt:v=>v+'/10'}
+];
+const ACT={low:{label:'Mostly sitting',fit:30},mid:{label:'Moderately active',fit:45},high:{label:'Very active',fit:65}};
+const API_BASE=(window.BODYVERSE_API_URL||'http://127.0.0.1:5000').replace(/\/$/,'');
+let token=sessionStorage.getItem('bv_access_token')||'',user=null,start,inp,baseInp,day=0,sel='neural',timer=null;
+const SL=[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sysName=k=>SYS.find(x=>x[0]===k)[1];
+
+/* ---------- API + authenticated account ---------- */
+async function api(path,options={}){
+  const headers={'Content-Type':'application/json',...(options.headers||{})};
+  if(token)headers.Authorization='Bearer '+token;
+  const response=await fetch(API_BASE+path,{...options,headers});
+  const body=await response.json().catch(()=>({message:'Unexpected server response.'}));
+  if(!response.ok)throw new Error(body.message||'Request failed.');
+  return body;
+}
+function authMode(mode){$('loginForm').hidden=mode!=='login';$('signupForm').hidden=mode!=='signup';$('forgotPanel').hidden=mode!=='forgot';$('showLogin').classList.toggle('on',mode==='login');$('showSignup').classList.toggle('on',mode==='signup');$('loginErr').textContent='';$('signupErr').textContent='';}
+function setUserFromApi(u,p){
+  const act=(p&&p.activity_level)||'moderate';
+  user={id:u.id,name:u.name,email:u.email,age:p?.age||20,height:p?.height_cm||170,weight:p?.weight_kg||65,activity:act==='moderate'?'mid':act,inp:{...PRESETS[3].inp}};
+  inp={...user.inp};baseInp={...inp};day=0;sel='neural';
+  start={sleepDebt:10,fatigue:20,fitness:ACT[user.activity]?.fit||45,metabolic:62,stressLoad:30,weight:user.weight};
+  $('who').textContent=user.name;
+}
+async function enterAccount(data){
+  token=data.access_token;sessionStorage.setItem('bv_access_token',token);setUserFromApi(data.user,data.profile);
+  try{
+    const [dash,habits]=await Promise.all([api('/api/dashboard'),api('/api/habits')]);
+    const profile=dash.profile||data.profile||{};
+    setUserFromApi(dash.user||data.user,profile);
+    const latest=habits.habits?.[0];
+    if(latest){inp={sleep:latest.sleep_hours,mealQ:({poor:2,average:4,good:7,excellent:9}[latest.meal_quality]||6),lateEat:latest.late_eating?1:0,steps:latest.steps/1000,workout:latest.workout_minutes,water:latest.water_liters,screen:latest.screen_hours,stress:latest.stress_level};baseInp={...inp};}
+    $('dashDays').textContent=dash.total_recorded_days??0;$('dashAge').textContent=profile.age??'—';$('dashBMI').textContent=profile.bmi??'—';
+  }catch(err){console.warn('Could not load dashboard data:',err.message);}
+  $('dashName').textContent=user.name;go('dashboard');
+}
+function setUser(u){user=u;}
+
+/* ---------- sliders ---------- */
+function buildRows(elId,ns,keys){
+  const el=$(elId);
+  el.innerHTML=keys.map(k=>{const h=HABITS.find(x=>x.k===k);return h.toggle?
+    `<div class="row"><label>${h.label}</label><b id="${ns}-v-${k}"></b><div class="switch"><button data-tg="${k}" data-v="0">No</button><button data-tg="${k}" data-v="1">Yes</button></div></div>`:
+    `<div class="row"><label>${h.label} ${h.hint?`<small>(${h.hint})</small>`:''}</label><b id="${ns}-v-${k}"></b><input type="range" id="${ns}-s-${k}" min="${h.min}" max="${h.max}" step="${h.step}"></div>`}).join('');
+  keys.forEach(k=>{const h=HABITS.find(x=>x.k===k);if(!h.toggle)$(`${ns}-s-${k}`).addEventListener('input',e=>{inp[k]=+e.target.value;touch();});});
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-tg]');if(!b)return;inp[b.dataset.tg]=+b.dataset.v;touch();});
+  SL.push({elId,ns,keys});
+}
+function syncSliders(){
+  SL.forEach(({elId,ns,keys})=>keys.forEach(k=>{
+    const h=HABITS.find(x=>x.k===k);
+    $(`${ns}-v-${k}`).textContent=h.fmt(inp[k]);
+    if(h.toggle)document.querySelectorAll(`#${elId} [data-tg="${k}"]`).forEach(b=>b.classList.toggle('on',+b.dataset.v===inp[k]));
+    else $(`${ns}-s-${k}`).value=inp[k];
+  }));
+}
+function touch(){if(user){user.inp={...inp};}update();}
+
+/* ---------- body drawing ---------- */
+function bodySVG(F){
+  const c=k=>col(F.sys[k]);
+  const bmi=F.weight/Math.pow(user.height/100,2);
+  const sx=clamp(1+(bmi-22)*0.02,0.88,1.18);
+  const px=x=>170+(x-120)*sx;
+  const slouch=(100-F.posture)/100,hx=slouch*9,hy=slouch*5;
+  const dark=(F.dark/100*0.75).toFixed(2);
+  const beat=(60/F.hr).toFixed(2);
+  const aura=col(F.energy);
+  const limb=(x1,y1,x2,y2,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#3a4a85" stroke-width="${w+4}" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1a2547" stroke-width="${w}" stroke-linecap="round"/>`;
+  const mus=(x1,y1,x2,y2,w)=>`<line data-sys="muscular" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c('muscular')}" stroke-width="${w}" stroke-linecap="round" opacity=".9" filter="url(#glow)"/>`;
+  const label=(k,name,side,y,tx,ty)=>{
+    const x=side==='L'?4:260,ax=side==='L'?x+76:x,a=sel===k,cc=c(k);
+    return `<g data-sys="${k}"><line x1="${ax}" y1="${y+17}" x2="${tx}" y2="${ty}" stroke="${cc}" stroke-width="1.5" stroke-dasharray="3 3" opacity=".8"/><circle cx="${tx}" cy="${ty}" r="3" fill="${cc}"/><rect x="${x}" y="${y}" width="76" height="34" rx="9" fill="#101830" stroke="${a?'#fff':cc}" stroke-width="${a?2.5:1.5}"/><text class="lbl" x="${x+8}" y="${y+14}">${name.toUpperCase()}</text><text class="val" x="${x+8}" y="${y+29}" fill="${cc}">${r(F.sys[k])}</text></g>`;
+  };
+  return `<svg viewBox="0 0 340 440" role="img" aria-label="Digital twin body">
+  <defs>
+    <radialGradient id="aura" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="${aura}" stop-opacity=".32"/><stop offset="1" stop-color="${aura}" stop-opacity="0"/></radialGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <ellipse cx="170" cy="225" rx="${105+F.energy*0.35}" ry="205" fill="url(#aura)"/>
+  <g transform="translate(170 0) scale(${sx} 1) translate(-120 0)">
+    ${limb(68,106,44,250,18)}${limb(172,106,196,250,18)}
+    ${limb(100,208,98,330,32)}${limb(140,208,142,330,32)}
+    ${limb(98,330,98,410,24)}${limb(142,330,142,410,24)}
+    <rect x="112" y="70" width="16" height="18" rx="5" fill="#1a2547" stroke="#3a4a85" stroke-width="2"/>
+    <path d="M72 98 Q120 82 168 98 L162 204 Q120 218 78 204 Z" fill="#1a2547" stroke="#3a4a85" stroke-width="2"/>
+    ${mus(66,112,55,176,10)}${mus(174,112,185,176,10)}${mus(100,222,99,318,18)}${mus(140,222,141,318,18)}
+    <g transform="translate(${hx} ${hy})">
+      <circle cx="120" cy="48" r="26" fill="#1a2547" stroke="#3a4a85" stroke-width="2"/>
+      <ellipse data-sys="neural" class="pulse" cx="120" cy="34" rx="17" ry="10" fill="${c('neural')}" filter="url(#glow)"/>
+      <path d="M108 34 Q114 28 120 34 T132 34" stroke="#0a0f1e" stroke-width="1.6" fill="none" opacity=".5"/>
+      <circle cx="111" cy="48" r="2.6" fill="#cdd6f4"/><circle cx="129" cy="48" r="2.6" fill="#cdd6f4"/>
+      <ellipse cx="111" cy="55" rx="7" ry="3.4" fill="#7a4bbf" opacity="${dark}"/><ellipse cx="129" cy="55" rx="7" ry="3.4" fill="#7a4bbf" opacity="${dark}"/>
+      <path d="${F.energy>55?'M112 61 Q120 67 128 61':'M112 63 Q120 58 128 63'}" stroke="#cdd6f4" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </g>
+    <ellipse data-sys="metabolic" class="pulse" cx="98" cy="142" rx="16" ry="9" transform="rotate(-12 98 142)" fill="${c('metabolic')}" filter="url(#glow)"/>
+    <path data-sys="cardio" class="beat" style="--d:${beat}s" d="M140 148 C123 135 123 117 134 117 C138 117 140 120 140 123 C140 120 142 117 146 117 C157 117 157 135 140 148 Z" fill="${c('cardio')}" filter="url(#glow)"/>
+    <path data-sys="digestive" class="pulse" d="M104 166 C130 160 140 172 118 178 C98 184 104 194 128 192" stroke="${c('digestive')}" stroke-width="9" fill="none" stroke-linecap="round" filter="url(#glow)"/>
+  </g>
+  ${label('neural','Neural','L',10,px(110),32)}
+  ${label('metabolic','Metabolic','L',122,px(90),142)}
+  ${label('digestive','Digestive','L',180,px(104),172)}
+  ${label('cardio','Cardio','R',96,px(148),128)}
+  ${label('muscular','Muscular','R',285,px(142),290)}
+  </svg>`;
+}
+
+function chart(a,b){
+  const W=640,H=230,L=34,R=10,T=12,B=26;
+  const x=d=>L+(W-L-R)*d/30,y=v=>T+(H-T-B)*(1-v/100);
+  const path=arr=>arr.map((v,d)=>(d?'L':'M')+x(d).toFixed(1)+' '+y(v).toFixed(1)).join('');
+  let g='';[0,25,50,75,100].forEach(v=>g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#26325a" stroke-width="1"/><text x="${L-6}" y="${y(v)+4}" fill="#8f9bbd" font-size="11" text-anchor="end">${v}</text>`);
+  [0,10,20,30].forEach(d=>g+=`<text x="${x(d)}" y="${H-8}" fill="#8f9bbd" font-size="11" text-anchor="middle">Day ${d}</text>`);
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${g}
+   <line x1="${x(day)}" x2="${x(day)}" y1="${T}" y2="${H-B}" stroke="#d4a84b" stroke-dasharray="4 4"/>
+   <path d="${path(a)}" fill="none" stroke="#ff6b78" stroke-width="3" stroke-linejoin="round"/>
+   <path d="${path(b)}" fill="none" stroke="#37d67a" stroke-width="3" stroke-linejoin="round"/>
+   <circle cx="${x(day)}" cy="${y(a[day])}" r="5" fill="#ff6b78"/><circle cx="${x(day)}" cy="${y(b[day])}" r="5" fill="#37d67a"/></svg>`;
+}
+
+/* ---------- render ---------- */
+function update(){
+  if(!user)return;
+  const an=analyse(start,inp),bAn=analyse(start,baseInp);
+  const F=an.curF[day],B=bAn.curF[day];
+  const whatif=JSON.stringify(inp)!==JSON.stringify(baseInp);
+  syncSliders();
+  $('banner').hidden=!whatif;
+  $('twinTitle').textContent=(user.name+"'s twin health index").toUpperCase();
+  $('idx').textContent=r(F.idx);$('idx').style.color=col(F.idx);
+  $('dayLabel').innerHTML=day===0?'DAY 0<br>STARTING POINT':`DAY ${day} OF 30`;
+  $('day').value=day;
+  $('play').textContent=timer?'❚❚ Pause':(day>=30?'↺ Replay':'▶ Play 30 days');
+  $('scrubNote').textContent=day===0?'Press play: your typical day repeats and the body adapts.':`Simulating ${day} day${day>1?'s':''} of this lifestyle. Effects build up, they do not reset.`;
+  $('bodyWrap').innerHTML=bodySVG(F);
+
+  const posL=F.posture>=65?'Upright':F.posture>=45?'Mild slouch':'Slouched';
+  const dkL=F.dark<20?'None':F.dark<45?'Mild':F.dark<70?'Visible':'Heavy';
+  const dw=F.weight-start.weight;
+  const bmi=F.weight/Math.pow(user.height/100,2);
+  $('ext').innerHTML=[
+    ['ENERGY',r(F.energy)+'%',col(F.energy)],
+    ['RESTING HR',F.hr+' bpm',col(100-(F.hr-56)*3)],
+    ['POSTURE',posL,col(F.posture)],
+    ['DARK CIRCLES',dkL,col(100-F.dark)],
+    ['WEIGHT',F.weight.toFixed(1)+' kg ('+(dw>=0?'+':'')+dw.toFixed(1)+')',col(100-Math.abs(dw)*15)],
+    ['BMI',bmi.toFixed(1),col(100-Math.abs(bmi-22)*10)]
+  ].map(([k,v,c])=>`<div class="chip"><div class="k">${k}</div><b style="color:${c}">${v}</b></div>`).join('');
+
+  $('scores').innerHTML=SYS.map(([k,n])=>{
+    const v=F.sys[k],d=v-B.sys[k];
+    const dl=whatif&&Math.abs(d)>=0.5?`<span class="d ${d>0?'up':'down'}">${d>0?'▲ +':'▼ '}${r(d)} vs original</span>`:`<span class="d" style="color:${col(v)}">${statusOf(v)}</span>`;
+    return `<button class="sc ${sel===k?'on':''}" data-sys="${k}"><div class="k">${n.toUpperCase()}</div><div class="n" style="color:${col(v)}">${r(v)}</div><div class="bar"><i style="width:${v}%;background:${col(v)}"></i></div>${dl}</button>`;
+  }).join('');
+
+  renderWhy(an,F);
+  renderFut(an);
+}
+
+function renderWhy(an,F){
+  const k=sel,v=F.sys[k],s=an.cur[day];
+  const T=terms(k,s,inp).filter(t=>Math.abs(t.v)>=1.5).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)).slice(0,5);
+  const best=an.rank.map(x=>({g:x.g,d:x.sysGain[k]})).sort((a,b)=>b.d-a.d)[0];
+  const links=[];
+  if(s.sleepDebt>25)links.push('Sleep debt → Neural ↓ · Muscular recovery ↓ · Metabolic ↓');
+  if(s.stressLoad>45)links.push('Stress load → Cardio ↓ · Digestive ↓');
+  if(inp.screen>8&&inp.steps<4)links.push('Long screen time + little walking → Posture ↓ · Muscular ↓');
+  if(inp.lateEat)links.push('Late-night eating → Digestive ↓ · Metabolic ↓ · Sleep quality ↓');
+  if(s.fitness>60)links.push('Strong fitness → Cardio ↑ · Metabolic ↑ · Neural ↑');
+  $('why').innerHTML=`
+    <div class="k" style="margin-bottom:6px">WHY? TAP ANY ORGAN OR CARD</div>
+    <h3>${sysName(k)} <span class="pill" style="background:${col(v)}">${r(v)} · ${statusOf(v)}</span></h3>
+    <p class="note">Biggest causes on Day ${day}:</p>
+    <ul class="chain">${T.map(t=>`<li><div class="delta ${t.v>0?'up':'down'}">${t.v>0?'+':'−'}${Math.abs(r(t.v))}</div><div><b>${t.l}</b><p>${t.why}</p></div></li>`).join('')||'<li><div></div><div><p>No strong drivers right now.</p></div></li>'}</ul>
+    ${best&&best.d>=1?`<div class="fix"><b>Best fix:</b> ${GNAME[best.g]} would lift ${sysName(k)} by about <b>+${r(best.d)}</b> in 30 days.</div>`:`<div class="fix"><b>Already well supported</b> by your current habits. Keep them going.</div>`}
+    <h4>ACTIVE CROSS-SYSTEM LINKS</h4>
+    <ul class="links">${links.map(l=>`<li>${l}</li>`).join('')||'<li>No strong cross-system effects yet.</li>'}</ul>`;
+}
+
+function renderFut(an){
+  const c=an.curF,m=an.impF,c30=c[30],m30=m[30];
+  const diff=r(m30.idx-c30.idx),trend=r(c30.idx-c[0].idx);
+  let warn='';
+  for(let d=1;d<=30&&!warn;d++){
+    for(const [k,n] of SYS){if(c[d].sys[k]<35&&c[d-1].sys[k]>=35){warn=`<div class="warn"><b>Early warning:</b> at this pace your <b>${n}</b> system turns Critical around <b>Day ${d}</b>.</div>`;break;}}
+  }
+  if(!warn)warn=trend<=-5?`<div class="warn"><b>Heads up:</b> your Health Index slides from ${r(c[0].idx)} to ${r(c30.idx)} in 30 days.</div>`:`<div class="warn good"><b>No critical warnings</b> in the next 30 days on this lifestyle.</div>`;
+  const top=an.rank.filter(x=>x.gain>=0.5).slice(0,3);
+  const plan=[...HABITS.filter(h=>!h.toggle).map(h=>{
+    const a=inp[h.k],b=an.plan[h.k];
+    return a===b?`<li>✓ ${h.label}: keep ${h.fmt(a)}</li>`:`<li>→ ${h.label}: ${h.fmt(a)} → <b>${h.fmt(b)}</b></li>`;
+  }),inp.lateEat?'<li>→ Late-night eating: stop it</li>':'<li>✓ No late-night eating</li>'].join('');
+  $('fut').innerHTML=`
+    <h2>${esc(user.name)}'s two futures in 30 days</h2>
+    <p class="note" style="margin:0">Same body, two lifestyles. ${diff>=1?`The improved path ends <b style="color:var(--green)">${diff} points higher</b> (${r(m30.idx)} vs ${r(c30.idx)}).`:'Your habits are already close to the healthy targets.'}</p>
+    <div class="futgrid">
+      <div>
+        <div class="legend"><span><i style="background:#ff6b78"></i>Continue as now</span><span><i style="background:#37d67a"></i>Improved habits</span></div>
+        ${chart(c.map(f=>f.idx),m.map(f=>f.idx))}
+        ${warn}
+      </div>
+      <div>
+        <h4>SYSTEMS ON DAY 30</h4>
+        ${SYS.map(([k,n])=>`<div class="cmp"><span>${n}</span><div><div class="bar"><i style="width:${c30.sys[k]}%;background:#ff6b78"></i></div><div class="bar"><i style="width:${m30.sys[k]}%;background:#37d67a"></i></div></div><span><span style="color:#ff6b78">${r(c30.sys[k])}</span> / <span style="color:#37d67a">${r(m30.sys[k])}</span></span></div>`).join('')}
+        <h4>HABITS THAT MATTER MOST</h4>
+        <ul class="rank">${top.map((x,i)=>`<li><span>${i+1}. ${GNAME[x.g]}</span><b>+${x.gain.toFixed(1)} index</b></li>`).join('')||'<li><span>No single habit stands out.</span></li>'}</ul>
+      </div>
+    </div>
+    <h4>MAINTENANCE PLAN: HOW TO REACH AND HOLD THE IMPROVED BODY</h4>
+    <ul class="links" style="columns:2;font-size:14px;color:var(--txt)">${plan}</ul>`;
+}
+
+/* ---------- navigation ---------- */
+function stop(){if(timer){clearInterval(timer);timer=null;}}
+function play(){
+  stop();if(day>=30)day=0;
+  timer=setInterval(()=>{if(day>=30){stop();update();return;}day++;update();},170);
+  update();
+}
+function go(p,autoplay){
+  if(p!=='register'&&!user)p='register';
+  if(p!=='twin')stop();
+  ['register','dashboard','input','twin','future'].forEach(n=>{$('pg-'+n).hidden=(n!==p);});
+  $('nav').hidden=!user||p==='register';
+  document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('on',b.dataset.page===p));
+  if(p==='dashboard'&&user){$('dashName').textContent=user.name;}
+  if(p==='twin'&&autoplay){baseInp={...inp};day=0;play();}
+  else update();
+  window.scrollTo(0,0);
+}
+
+/* ---------- authentication + page wiring ---------- */
+$('showLogin').addEventListener('click',()=>authMode('login'));
+$('showSignup').addEventListener('click',()=>authMode('signup'));
+$('signupLink').addEventListener('click',()=>authMode('signup'));
+$('loginLink').addEventListener('click',()=>authMode('login'));
+$('forgotBtn').addEventListener('click',()=>authMode('forgot'));
+$('backLogin').addEventListener('click',()=>authMode('login'));
+$('signupForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('signupErr').textContent='';
+  const name=$('signup-name').value.trim(),email=$('signup-email').value.trim(),password=$('signup-password').value,confirm=$('signup-confirm').value;
+  if(password!==confirm){$('signupErr').textContent='Passwords do not match.';return;}
+  const age=Number($('signup-age').value),height_cm=Number($('signup-height').value),weight_kg=Number($('signup-weight').value),activity_level=$('signup-activity').value;
+  if(!name||!email||password.length<8||!(age>=1&&age<=120)||!(height_cm>=50&&height_cm<=250)||!(weight_kg>=10&&weight_kg<=400)){$('signupErr').textContent='Please complete all fields with valid details. Password must be at least 8 characters.';return;}
+  try{
+    await api('/api/auth/register',{method:'POST',body:JSON.stringify({name,email,password})});
+    const login=await api('/api/auth/login',{method:'POST',body:JSON.stringify({email,password})});
+    token=login.access_token;sessionStorage.setItem('bv_access_token',token);
+    const saved=await api('/api/profile',{method:'PUT',body:JSON.stringify({age,height_cm,weight_kg,activity_level})});
+    login.profile=saved.profile;await enterAccount(login);
+  }catch(err){$('signupErr').textContent=err.message;}
+});
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('loginErr').textContent='';
+  try{const data=await api('/api/auth/login',{method:'POST',body:JSON.stringify({email:$('login-email').value.trim(),password:$('login-password').value})});await enterAccount(data);}
+  catch(err){$('loginErr').textContent=err.message;}
+});
+$('switch').addEventListener('click',()=>{stop();token='';sessionStorage.removeItem('bv_access_token');user=null;go('register');authMode('login');});
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
+document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.goto)));
+$('toTwin').addEventListener('click',async()=>{
+  try{await saveCurrentHabit();go('twin',true);}catch(err){alert('Could not save your daily habits: '+err.message);}
+});
+async function saveCurrentHabit(){
+  if(!user||!token)throw new Error('Please sign in again.');
+  const meal_quality=inp.mealQ<3?'poor':inp.mealQ<5?'average':inp.mealQ<8?'good':'excellent';
+  await api('/api/habits',{method:'POST',body:JSON.stringify({date:new Date().toISOString().slice(0,10),sleep_hours:inp.sleep,meal_quality,late_eating:!!inp.lateEat,steps:Math.round(inp.steps*1000),workout_minutes:Math.round(inp.workout),water_liters:inp.water,screen_hours:inp.screen,stress_level:Math.max(1,Math.round(inp.stress))})});
+  const d=await api('/api/dashboard');$('dashDays').textContent=d.total_recorded_days??0;
+}
+$('toFuture').addEventListener('click',()=>go('future'));
+$('backTwin').addEventListener('click',()=>go('twin'));
+$('backInput').addEventListener('click',()=>go('input'));
+$('backInput2').addEventListener('click',()=>go('input'));
+$('presets').innerHTML=PRESETS.map((p,i)=>`<button data-preset="${i}">${p.name}</button>`).join('');
+$('presets').addEventListener('click',e=>{const b=e.target.closest('[data-preset]');if(!b)return;inp={...PRESETS[+b.dataset.preset].inp};touch();});
+$('day').addEventListener('input',e=>{stop();day=+e.target.value;update();});
+$('play').addEventListener('click',()=>{timer?(stop(),update()):play();});
+$('reset').addEventListener('click',()=>{inp={...baseInp};touch();});
+function pick(e){
+  const t=e.target.closest('[data-sys]');if(!t)return;
+  sel=t.dataset.sys;update();
+  if(window.innerWidth<=860)$('why').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('bodyWrap').addEventListener('click',pick);
+$('scores').addEventListener('click',pick);
+
+buildRows('inputRows','in',HABITS.map(h=>h.k));
+buildRows('whatRows','wi',['sleep','steps','stress','screen']);
+authMode('login');
+if(token){api('/api/auth/me').then(async d=>{const profile=await api('/api/profile');await enterAccount({access_token:token,user:d.user,profile:profile.profile});}).catch(()=>{token='';sessionStorage.removeItem('bv_access_token');go('register');});}else go('register');
+</script>
+</body>
+</html>
